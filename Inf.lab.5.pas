@@ -7,52 +7,40 @@ else:
     num = -num
 
 if num == 0:
-    print(sign, "00000", "0000000000")
-    exit()
-
-intp = int(num)
-fracp = num - intp
-
-bi_int = bin(intp)[2:] if intp > 0 else ""
-bi_frac = ""
-while fracp > 0 and len(bi_int) + len(bi_frac) <= 45:
-    fracp *= 2
-    bit = int(fracp)
-    bi_frac += str(bit)
-    fracp -= bit
-
-if bi_int != "":
-    p = len(bi_int) - 1
-    mantis_raw = bi_int[1:] + bi_frac
-else:
-    first_one = bi_frac.find("1")
-    p = -(first_one + 1)
-    mantis_raw = bi_frac[first_one + 1:]
-
-if p < -14:
     E = 0
-    bits = bi_frac[14:]
+    M = 0
+elif num >= 65520:
+    E = 31
+    M = 0
 else:
-    E = p + 15
-    bits = mantis_raw
+    p = 0
+    temp = num
+    while temp >= 2:
+        temp /= 2
+        p += 1
+    while temp < 1 and p > -14:
+        temp *= 2
+        p -= 1
 
-bits = bits.ljust(11, "0")
-mantis = bits[:10]
-if bits[10] == "1":
-    val = int(mantis, 2) + 1
-    if val == 1024:
-        mantis = "0000000000"
-        E += 1
+    if temp < 1:
+        E = 0
+        scaled = num * (2 ** 24)
     else:
-        mantis = bin(val)[2:].zfill(10)
+        E = p + 15
+        scaled = (temp - 1) * (2 ** 10)
 
-if E >= 31:
-    exp = "11111"
-    mantis = "0000000000"
-else:
-    exp = bin(E)[2:].zfill(5)
+    M = int(scaled)
+    rem = scaled - M
+    if rem > 0.5 or (rem == 0.5 and M % 2 == 1):
+        M += 1
+        if M == 1024:
+            M = 0
+            E += 1
 
-print(sign, exp, mantis)
+exp = bin(E)[2:].zfill(5)
+mantis = bin(M)[2:].zfill(10)
+
+print(str(sign) + exp + mantis)
 
 ---
 
