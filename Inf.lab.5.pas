@@ -40,7 +40,7 @@ else:
 exp = bin(E)[2:].zfill(5)
 mantis = bin(M)[2:].zfill(10)
 
-print(str(sign) + exp + mantis)
+print(sign, exp, mantis)
 
 ---
 
@@ -83,4 +83,4 @@ if p >= 0:
 else:
     exp_bits = bin((1 << k) + p)[2:]
 
-print(f"{sign} {mantis} {exp_bits}")
+print(sign, mantis, exp_bits)
