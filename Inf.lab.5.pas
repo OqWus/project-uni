@@ -7,7 +7,7 @@ else:
     num = -num
 
 if num == 0:
-    print(str(sign) + "0" * 15)
+    print(sign, "00000", "0000000000")
     exit()
 
 intp = int(num)
@@ -15,7 +15,8 @@ fracp = num - intp
 
 bi_int = bin(intp)[2:] if intp > 0 else ""
 bi_frac = ""
-while fracp > 0 and len(bi_int) + len(bi_frac) <= 30:
+
+while fracp > 0 and len(bi_int) + len(bi_frac) <= 40:
     fracp *= 2
     bit = int(fracp)
     bi_frac += str(bit)
@@ -29,12 +30,20 @@ else:
     p = -(first_one + 1)
     mantis_raw = bi_frac[first_one + 1:]
 
-E = p + 15
-exp = bin(E)[2:].zfill(5)
-mantis = mantis_raw.ljust(10, "0")[:10]
+if p < -14:
+    exp = "00000"
+    mantis = bi_frac[14:].ljust(10, "0")[:10]
 
-print(str(sign) + exp + mantis)
+elif p > 15:
+    exp = "11111"
+    mantis = "0000000000"
 
+else:
+    E = p + 15
+    exp = bin(E)[2:].zfill(5)
+    mantis = mantis_raw.ljust(10, "0")[:10]
+
+print(sign, exp, mantis)
 
 ---
 
